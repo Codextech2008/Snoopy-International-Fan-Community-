@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>SIFC | Member Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">S</span><span><b>SIFC</b><small>INTERNATIONAL FAN COMMUNITY</small></span></a>
+    <nav><a href="#about">About</a><a href="#membership">Membership</a><button id="navLogin" class="btn btn-outline">Member login</button></nav>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">A COMMUNITY FOR SNOOPY FANS</span>
+        <h1>Connect through a shared love of <em>Snoopy.</em></h1>
+        <p>Meet fellow fans, celebrate the Peanuts universe and be part of a welcoming international fan community.</p>
+        <div class="hero-actions"><button class="btn btn-primary" id="heroJoin">Become a member</button><button class="btn btn-ghost" id="heroLogin">Already a member? Log in</button></div>
+        <p class="notice">SIFC is an independent, unofficial fan community. It is not affiliated with, endorsed by, or sponsored by Peanuts or its rights holders.</p>
+      </div>
+      <div class="hero-card"><div class="orbit">✦</div><div class="big-s">SIFC</div><h2>One community.<br>Fans around the world.</h2><span>INDEPENDENT FAN COMMUNITY</span></div>
+    </section>
+
+    <section id="about" class="intro">
+      <span class="eyebrow">WELCOME TO SIFC</span><h2>A place for fans to belong.</h2>
+      <p>Join an international community built around friendship, creativity and appreciation for Snoopy and the Peanuts stories.</p>
+    </section>
+
+    <section id="membership" class="features">
+      <article><div class="icon">01</div><h3>Your member profile</h3><p>Keep your name, country and contact details in one personal account.</p></article>
+      <article><div class="icon">02</div><h3>Digital member card</h3><p>Access your SIFC digital membership card and unique member ID.</p></article>
+      <article><div class="icon">03</div><h3>Community updates</h3><p>See announcements and membership updates from the community.</p></article>
+    </section>
+  </main>
+
+  <section class="auth-wrap hidden" id="authSection">
+    <div class="auth-card">
+      <button class="close" id="closeAuth" aria-label="Close">×</button>
+      <div class="eyebrow">SIFC MEMBER PORTAL</div>
+      <div class="tabs"><button class="tab active" data-tab="login">Log in</button><button class="tab" data-tab="register">Create account</button></div>
+      <form id="loginForm">
+        <h2>Welcome back</h2><p class="muted">Log in to access your member account.</p>
+        <label>Email address<input id="loginEmail" type="email" autocomplete="email" required></label>
+        <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required minlength="6"></label>
+        <button class="btn btn-primary full" type="submit">Log in</button>
+        <button class="text-btn" type="button" id="forgotPassword">Forgot password?</button>
+      </form>
+      <form id="registerForm" class="hidden">
+        <h2>Join the community</h2><p class="muted">Create your SIFC member account.</p>
+        <div class="form-grid">
+          <label>Full name<input id="fullName" autocomplete="name" required maxlength="80"></label>
+          <label>Username<input id="username" autocomplete="username" required minlength="3" maxlength="24"></label>
+          <label>Email address<input id="registerEmail" type="email" autocomplete="email" required></label>
+          <label>Country<input id="country" required maxlength="60" placeholder="Your country"></label>
+          <label>Phone number <small>(optional)</small><input id="phone" type="tel" autocomplete="tel"></label>
+          <label>Password<input id="registerPassword" type="password" autocomplete="new-password" required minlength="8"></label>
+        </div>
+        <label class="check"><input id="agree" type="checkbox" required> I understand SIFC is an independent, unofficial fan community.</label>
+        <button class="btn btn-primary full" type="submit">Create my account</button>
+      </form>
+      <p class="status" id="authStatus" role="status"></p>
+    </div>
+  </section>
+
+  <section class="portal hidden" id="portal">
+    <div class="portal-head"><div><span class="eyebrow">MEMBER AREA</span><h1>My SIFC account</h1></div><button id="logout" class="btn btn-outline">Log out</button></div>
+    <div class="dashboard-grid">
+      <aside class="side-card"><div class="avatar" id="avatar">S</div><h2 id="sideName">Member</h2><p id="sideEmail" class="muted"></p><span class="pill">Regular Member</span><div class="side-links"><button class="side-link active" data-panel="overview">Overview</button><button class="side-link" data-panel="profile">My profile</button><button class="side-link" data-panel="card">Digital card</button><button class="side-link" data-panel="security">Security</button></div></aside>
+      <div class="main-card">
+        <section class="panel" id="panel-overview"><span class="eyebrow">YOUR MEMBERSHIP</span><h2 id="welcomeName">Welcome!</h2><p class="muted">Your SIFC member account at a glance.</p><div class="stats"><div><small>MEMBER ID</small><b id="memberId"></b></div><div><small>STATUS</small><b><span class="pill green">Active</span></b></div><div><small>CATEGORY</small><b>Regular Member</b></div></div><h3>Community notice</h3><p class="muted">Welcome to SIFC. Please remember that this is an independent, unofficial fan community.</p></section>
+        <section class="panel hidden" id="panel-profile"><span class="eyebrow">ACCOUNT DETAILS</span><h2>My profile</h2><form id="profileForm"><label>Full name<input id="editName" required maxlength="80"></label><label>Username<input id="editUsername" required minlength="3" maxlength="24"></label><label>Country<input id="editCountry" required maxlength="60"></label><label>Phone number<input id="editPhone" type="tel"></label><label>Email address<input id="editEmail" disabled></label><button class="btn btn-primary" type="submit">Save changes</button></form><p class="status" id="profileStatus"></p></section>
+        <section class="panel hidden" id="panel-card"><span class="eyebrow">YOUR DIGITAL MEMBERSHIP CARD</span><h2>Member card</h2><div class="member-card"><div class="card-top"><span class="card-logo">SIFC</span><span>INDEPENDENT FAN COMMUNITY</span></div><div class="card-main"><div><small>MEMBER NAME</small><h2 id="cardName">Member Name</h2><small>MEMBER ID</small><b id="cardId"></b></div><div class="card-seal">S</div></div><div class="card-bottom"><span id="cardCountry">Country</span><span>REGULAR MEMBER</span><span>ACTIVE</span></div></div><p class="disclaimer">This card confirms an account in SIFC only. It does not represent official Peanuts membership, licensing or endorsement.</p><button class="btn btn-outline" id="printCard">Print / Save card</button></section>
+        <section class="panel hidden" id="panel-security"><span class="eyebrow">ACCOUNT SECURITY</span><h2>Change password</h2><form id="passwordForm"><label>New password<input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn btn-primary" type="submit">Update password</button></form><p class="status" id="securityStatus"></p></section>
+      </div>
+    </div>
+  </section>
+
+  <footer><b>SIFC</b> · Independent, unofficial fan community · © <span id="year"></span><p>Peanuts and Snoopy are the property of their respective rights holders. SIFC claims no ownership of their names or characters.</p></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

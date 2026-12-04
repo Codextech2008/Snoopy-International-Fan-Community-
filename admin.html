@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIFC | Administration</title><link rel="stylesheet" href="styles.css">
+<style>
+.admin-shell{min-height:100vh;background:#f4f6fb}.admin-top{background:#111c35;color:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}.admin-brand{font:800 20px Manrope,sans-serif;letter-spacing:1px}.admin-brand small{display:block;font:10px 'DM Sans';letter-spacing:2px;color:#b9c7e8;margin-top:4px}.admin-wrap{padding:35px 5%;max-width:1450px;margin:auto}.admin-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.admin-heading h1{margin:5px 0}.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:25px 0}.admin-stat{background:white;border:1px solid var(--line);border-radius:15px;padding:20px}.admin-stat small{color:var(--muted);font-size:10px;letter-spacing:1px}.admin-stat b{display:block;font:800 30px Manrope;margin-top:8px}.admin-tabs{display:flex;gap:8px;margin:22px 0;flex-wrap:wrap}.admin-tab{border:1px solid var(--line);background:white;padding:11px 17px;border-radius:9px;cursor:pointer}.admin-tab.active{background:#eaf0ff;color:var(--blue);border-color:#cbd7ff;font-weight:700}.admin-panel{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;overflow:hidden}.table-tools{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:16px}.table-tools input{max-width:340px;margin:0}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:780px;font-size:13px}th,td{text-align:left;padding:13px 11px;border-bottom:1px solid #edf0f5}th{font-size:10px;letter-spacing:1px;color:#68748a;background:#fafbfe}.badge{padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700;background:#fff3d9;color:#9a6500}.badge.active{background:#e7f7ed;color:#187a43}.badge.suspended{background:#ffebeb;color:#b42318}.action-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 9px;margin:2px;cursor:pointer;font-size:11px}.action-btn.approve{color:#167447;border-color:#b8e4c9}.action-btn.suspend{color:#b42318;border-color:#f2c5c5}.empty{padding:30px;text-align:center;color:var(--muted)}.announce-form{max-width:700px}.announce-form textarea{width:100%;min-height:130px;padding:13px;border:1px solid #dce2ed;border-radius:9px;margin-top:7px;font:inherit}.announcement{padding:15px;border:1px solid var(--line);border-radius:10px;margin-top:12px}.announcement small{color:var(--muted)}.admin-note{font-size:12px;color:var(--muted);line-height:1.6}.error{color:#b42318}.hidden{display:none!important}@media(max-width:800px){.admin-stats{grid-template-columns:repeat(2,1fr)}.admin-wrap{padding:25px 4%}.admin-panel{padding:15px}}@media(max-width:430px){.admin-stats{grid-template-columns:1fr 1fr}.admin-stat b{font-size:24px}}
+</style>
+</head>
+<body class="admin-shell">
+<header class="admin-top"><div class="admin-brand">SIFC <small>ADMINISTRATION CONSOLE</small></div><button class="btn btn-outline" id="adminLogout">Log out</button></header>
+<main class="admin-wrap">
+<div class="admin-heading"><div><span class="eyebrow">COMMUNITY MANAGEMENT</span><h1>Administration dashboard</h1><p class="muted">Manage membership, review applications and publish community updates.</p></div><button class="btn btn-outline" id="refreshBtn">↻ Refresh data</button></div>
+<div id="pageStatus" class="status" role="status">Checking administrator access…</div>
+<div id="adminContent" class="hidden">
+<div class="admin-stats">
+<div class="admin-stat"><small>TOTAL MEMBERS</small><b id="totalCount">0</b></div>
+<div class="admin-stat"><small>PENDING APPROVAL</small><b id="pendingCount">0</b></div>
+<div class="admin-stat"><small>ACTIVE MEMBERS</small><b id="activeCount">0</b></div>
+<div class="admin-stat"><small>SUSPENDED MEMBERS</small><b id="suspendedCount">0</b></div>
+</div>
+<div class="admin-tabs"><button class="admin-tab active" data-view="membersView">Members</button><button class="admin-tab" data-view="announcementsView">Announcements</button></div>
+<section class="admin-panel" id="membersView">
+<div class="table-tools"><div><h2 style="margin:0">Member directory</h2><p class="muted" style="margin:5px 0">Review applications and manage member status.</p></div><input id="memberSearch" type="search" placeholder="Search name, email, ID or country"></div>
+<div class="table-scroll"><table><thead><tr><th>MEMBER</th><th>MEMBER ID</th><th>COUNTRY</th><th>JOINED</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="membersBody"><tr><td colspan="6" class="empty">Loading members…</td></tr></tbody></table></div>
+</section>
+<section class="admin-panel hidden" id="announcementsView">
+<h2>Community announcements</h2><p class="muted">Publish a message for signed-in SIFC members.</p>
+<form class="announce-form" id="announcementForm"><label>Announcement title<input id="announcementTitle" maxlength="100" required></label><label>Message<textarea id="announcementBody" maxlength="3000" required></textarea></label><button class="btn btn-primary" type="submit">Publish announcement</button></form>
+<p id="announcementStatus" class="status"></p><div id="announcementList"></div>
+</section>
+<p class="admin-note">Administrator access is controlled by a protected Firestore <code>admins</code> record. Never create administrator access through a public registration form. Review membership applications fairly and only collect information needed to operate the community.</p>
+</div>
+</main>
+<script type="module" src="admin.js"></script>
+</body></html>
