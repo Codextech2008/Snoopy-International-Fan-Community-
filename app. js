@@ -1,0 +1,93 @@
+// ======================================
+// SIFC WEBSITE - PAGE INTERACTIONS
+// ======================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const authSection = document.getElementById("authSection");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const authStatus = document.getElementById("authStatus");
+
+    // OPEN LOGIN OR REGISTRATION
+    function openAuth(mode) {
+
+        authSection.classList.remove("hidden");
+
+        if (mode === "register") {
+            registerForm.classList.remove("hidden");
+            loginForm.classList.add("hidden");
+        } else {
+            loginForm.classList.remove("hidden");
+            registerForm.classList.add("hidden");
+        }
+
+        authStatus.textContent = "";
+
+        document.querySelectorAll("[data-tab]").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.tab === mode
+            );
+        });
+
+        authSection.scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    // CLOSE AUTHENTICATION WINDOW
+    document.getElementById("closeAuth")
+        .addEventListener("click", function () {
+            authSection.classList.add("hidden");
+        });
+
+    // BECOME A MEMBER BUTTON
+    document.getElementById("heroJoin")
+        .addEventListener("click", function () {
+            openAuth("register");
+        });
+
+    // LOGIN BUTTON
+    document.getElementById("heroLogin")
+        .addEventListener("click", function () {
+            openAuth("login");
+        });
+
+    document.getElementById("navLogin")
+        .addEventListener("click", function () {
+            openAuth("login");
+        });
+
+    // LOGIN AND REGISTRATION TABS
+    document.querySelectorAll("[data-tab]").forEach(button => {
+        button.addEventListener("click", function () {
+            openAuth(this.dataset.tab);
+        });
+    });
+
+    // REGISTRATION FORM
+    registerForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        authStatus.textContent =
+            "The registration service is not connected yet. Please wait for the next setup step.";
+
+        authStatus.style.color = "orange";
+    });
+
+    // LOGIN FORM
+    loginForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        authStatus.textContent =
+            "The login service is not connected yet. Please wait for the next setup step.";
+
+        authStatus.style.color = "orange";
+    });
+
+    // FOOTER YEAR
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+
+});
