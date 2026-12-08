@@ -1,93 +1,174 @@
-// ======================================
-// SIFC WEBSITE - PAGE INTERACTIONS
-// ======================================
+import { supabase } from "./supabase.js";
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", () => {
 
-    const authSection = document.getElementById("authSection");
-    const loginForm = document.getElementById("loginForm");
     const registerForm = document.getElementById("registerForm");
-    const authStatus = document.getElementById("authStatus");
+    const loginForm = document.getElementById("loginForm");
 
-    // OPEN LOGIN OR REGISTRATION
-    function openAuth(mode) {
+    const registerMessage =
+        document.getElementById("registerMessage");
 
-        authSection.classList.remove("hidden");
+    const loginMessage =
+        document.getElementById("loginMessage");
 
-        if (mode === "register") {
-            registerForm.classList.remove("hidden");
-            loginForm.classList.add("hidden");
-        } else {
-            loginForm.classList.remove("hidden");
-            registerForm.classList.add("hidden");
-        }
+    const memberArea =
+        document.getElementById("memberArea");
 
-        authStatus.textContent = "";
+    const memberWelcome =
+        document.getElementById("memberWelcome");
 
-        document.querySelectorAll("[data-tab]").forEach(button => {
-            button.classList.toggle(
-                "active",
-                button.dataset.tab === mode
-            );
-        });
+    const memberDetails =
+        document.getElementById("memberDetails");
 
-        authSection.scrollIntoView({
-            behavior: "smooth"
+    const logoutBtn =
+        document.getElementById("logoutBtn");
+
+    const menuToggle =
+        document.getElementById("menuToggle");
+
+    const nav = document.getElementById("nav");
+
+    // MENU
+    if (menuToggle && nav) {
+        menuToggle.addEventListener("click", () => {
+            nav.classList.toggle("active");
         });
     }
-
-    // CLOSE AUTHENTICATION WINDOW
-    document.getElementById("closeAuth")
-        .addEventListener("click", function () {
-            authSection.classList.add("hidden");
-        });
-
-    // BECOME A MEMBER BUTTON
-    document.getElementById("heroJoin")
-        .addEventListener("click", function () {
-            openAuth("register");
-        });
-
-    // LOGIN BUTTON
-    document.getElementById("heroLogin")
-        .addEventListener("click", function () {
-            openAuth("login");
-        });
-
-    document.getElementById("navLogin")
-        .addEventListener("click", function () {
-            openAuth("login");
-        });
-
-    // LOGIN AND REGISTRATION TABS
-    document.querySelectorAll("[data-tab]").forEach(button => {
-        button.addEventListener("click", function () {
-            openAuth(this.dataset.tab);
-        });
-    });
-
-    // REGISTRATION FORM
-    registerForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        authStatus.textContent =
-            "The registration service is not connected yet. Please wait for the next setup step.";
-
-        authStatus.style.color = "orange";
-    });
-
-    // LOGIN FORM
-    loginForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        authStatus.textContent =
-            "The login service is not connected yet. Please wait for the next setup step.";
-
-        authStatus.style.color = "orange";
-    });
 
     // FOOTER YEAR
     document.getElementById("year").textContent =
         new Date().getFullYear();
+
+    // MEMBER REGISTRATION
+    registerForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        registerMessage.textContent = "Creating your account...";
+        registerMessage.style.color = "blue";
+
+        const form = new FormData(registerForm);
+
+        const fullName = form.get("full_name").trim();
+        const email = form.get("email").trim();
+        const country = form.get("country").trim();
+        const phone = form.get("phone").trim();
+        const password = form.get("password");
+
+        try {
+
+            const { data, error } =
+                await supabase.auth.signUp({
+
+                    email,
+                    password,
+
+                    options: {
+                        data: {
+                            full_name: fullName,
+                            country,
+                            phone
+                        }
+                    }
+
+                });
+
+            if (error) throw error;
+
+            if (data.session) {
+
+                registerMessage.textContent =
+                    "Account created successfully! You can now log in.";
+
+            } else {
+
+                registerMessage.textContent =
+                    "Account created! Please check your email and verify your address before logging in.";
+
+            }
+
+            registerMessage.style.color = "green";
+
+            registerForm.reset();
+
+        } catch (error) {
+
+            registerMessage.textContent =
+                error.message;
+
+            registerMessage.style.color = "red";
+
+        }
+
+    });
+
+    // MEMBER LOGIN
+    loginForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        loginMessage.textContent = "Signing in...";
+        loginMessage.style.color = "blue";
+
+        const form = new FormData(loginForm);
+
+        const email = form.get("email").trim();
+        const password = form.get("password");
+
+        try {
+
+            const { data, error } =
+                await supabase.auth.signInWithPassword({
+
+                    email,
+                    password
+
+                });
+
+            if (error) throw error;
+
+            memberWelcome.textContent =
+                "Welcome, " +
+                (data.user.user_metadata.full_name || email);
+
+            memberDetails.textContent =
+                "Your account has been created. Membership approval and payment verification are separate steps.";
+
+            memberArea.classList.remove("hidden");
+
+            memberArea.scrollIntoView({
+                behavior: "smooth"
+            });
+
+            loginMessage.textContent = "";
+
+            loginForm.reset();
+
+        } catch (error) {
+
+            loginMessage.textContent =
+                error.message;
+
+            loginMessage.style.color = "red";
+
+        }
+
+    });
+
+    // LOGOUT
+    logoutBtn.addEventListener("click", async () => {
+
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+            alert(error.message);
+            return;
+        }
+
+        memberArea.classList.add("hidden");
+
+        alert("You have logged out successfully.");
+
+    });
 
 });
