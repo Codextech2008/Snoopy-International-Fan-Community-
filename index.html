@@ -143,63 +143,52 @@
             apply for SIFC membership.
         </p>
 
-        <form id="registerForm">
+        <form id="applicationForm"><label>Full Name</label>
+<input
+    type="text"
+    name="full_name"
+    required
+    placeholder="Enter your full name"
+>
 
-            <label>Full Name</label>
-            <input
-                type="text"
-                name="full_name"
-                required
-                placeholder="Enter your full name"
-            >
+<label>Email Address</label>
+<input
+    type="email"
+    name="email"
+    required
+    placeholder="Enter your email"
+>
 
-            <label>Email Address</label>
-            <input
-                type="email"
-                name="email"
-                required
-                placeholder="Enter your email"
-            >
+<label>Country</label>
+<input
+    type="text"
+    name="country"
+    required
+    placeholder="Your country"
+>
 
-            <label>Country</label>
-            <input
-                type="text"
-                name="country"
-                required
-                placeholder="Your country"
-            >
+<label>Phone Number</label>
+<input
+    type="tel"
+    name="phone"
+    required
+    placeholder="Your phone number"
+>
 
-            <label>Phone Number</label>
-            <input
-                type="tel"
-                name="phone"
-                required
-                placeholder="Your phone number"
-            >
+<label class="checkbox">
+    <input
+        type="checkbox"
+        name="acceptedTerms"
+        required
+    >
+    I agree to the SIFC membership terms.
+</label>
 
-            <label>Create Password</label>
-            <input
-                type="password"
-                name="password"
-                minlength="8"
-                required
-                placeholder="Create a password"
-            >
+<button type="submit" class="button">
+    Submit Membership Application
+</button>
 
-            <label class="checkbox">
-                <input
-                    type="checkbox"
-                    name="acceptedTerms"
-                    required
-                >
-                I agree to the SIFC membership terms.
-            </label>
-
-            <button type="submit" class="button">
-                Submit Application
-            </button>
-
-            <p id="registerMessage" class="form-message"></p>
+<p id="applicationMessage" class="form-message"></p>
 
         </form>
 
