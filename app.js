@@ -39,68 +39,90 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("year").textContent =
         new Date().getFullYear();
 
-    // MEMBER REGISTRATION
-    registerForm.addEventListener("submit", async (event) => {
+    // MEMBERSHIP APPLICATION
+
+const applicationForm =
+    document.getElementById("applicationForm");
+
+const applicationMessage =
+    document.getElementById("applicationMessage");
+
+if (applicationForm) {
+
+    applicationForm.addEventListener("submit", async (event) => {
 
         event.preventDefault();
 
-        registerMessage.textContent = "Creating your account...";
-        registerMessage.style.color = "blue";
+        applicationMessage.textContent =
+            "Submitting your application...";
 
-        const form = new FormData(registerForm);
-
-        const fullName = form.get("full_name").trim();
-        const email = form.get("email").trim();
-        const country = form.get("country").trim();
-        const phone = form.get("phone").trim();
-        const password = form.get("password");
+        applicationMessage.style.color = "blue";
 
         try {
 
-            const { data, error } =
-                await supabase.auth.signUp({
+            const { data: userData, error: userError } =
+                await supabase.auth.getUser();
 
-                    email,
-                    password,
+            if (userError) throw userError;
 
-                    options: {
-                        data: {
-                            full_name: fullName,
-                            country,
-                            phone
-                        }
-                    }
+            const user = userData.user;
 
+            if (!user) {
+                throw new Error(
+                    "Please log in before submitting your application."
+                );
+            }
+
+            const form = new FormData(applicationForm);
+
+            const fullName = form.get("full_name").trim();
+            const email = form.get("email").trim();
+            const country = form.get("country").trim();
+            const phone = form.get("phone").trim();
+
+            if (email.toLowerCase() !== user.email.toLowerCase()) {
+                throw new Error(
+                    "Please use the email address connected to your SIFC account."
+                );
+            }
+
+            const applicationRef =
+                "SIFC-" + Date.now();
+
+            const { error } = await supabase
+                .from("applications")
+                .insert({
+                    user_id: user.id,
+                    full_name: fullName,
+                    email: email,
+                    country: country,
+                    phone: phone,
+                    application_ref: applicationRef,
+                    status: "pending"
                 });
 
             if (error) throw error;
 
-            if (data.session) {
+            applicationMessage.textContent =
+                "Application submitted successfully! Reference: " +
+                applicationRef;
 
-                registerMessage.textContent =
-                    "Account created successfully! You can now log in.";
+            applicationMessage.style.color = "green";
 
-            } else {
-
-                registerMessage.textContent =
-                    "Account created! Please check your email and verify your address before logging in.";
-
-            }
-
-            registerMessage.style.color = "green";
-
-            registerForm.reset();
+            applicationForm.reset();
 
         } catch (error) {
 
-            registerMessage.textContent =
+            applicationMessage.textContent =
                 error.message;
 
-            registerMessage.style.color = "red";
+            applicationMessage.style.color = "red";
 
         }
 
     });
+
+    }
 
     // MEMBER LOGIN
     loginForm.addEventListener("submit", async (event) => {
