@@ -131,8 +131,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Welcome, " +
                 (data.user.user_metadata.full_name || email);
 
-            memberDetails.textContent =
-                "Your account has been created. Membership approval and payment verification are separate steps.";
+            const { data: application, error: applicationError } =
+    await supabase
+        .from("applications")
+        .select("application_ref, status, created_at")
+        .eq("user_id", data.user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+if (applicationError) {
+    memberDetails.textContent =
+        "Unable to load your application status. Please try again.";
+} else if (application) {
+    memberDetails.textContent =
+        "Application Reference: " + (application.application_ref || "Pending") +
+        "\nApplication Status: " + application.status;
+} else {
+    memberDetails.textContent =
+        "You have not submitted a membership application yet.";
+}
 
             memberArea.classList.remove("hidden");
 
