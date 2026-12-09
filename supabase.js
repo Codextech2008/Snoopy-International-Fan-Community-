@@ -5,7 +5,7 @@ const SUPABASE_URL =
 "https://wpnuaoqtcqasxzqhxbpy.supabase.co";
 
 const SUPABASE_ANON_KEY =
-"PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+"sb_publishable_6XY9wlKgHKR6lSFL5YuCbQ_FxebWbKY";
 
 export const supabase = createClient(
     SUPABASE_URL,
