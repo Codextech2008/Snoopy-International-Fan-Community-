@@ -377,7 +377,71 @@ if (loadPaymentRequests) {
         });
 
     });
+// ADMIN: SEND PAYMENT INSTRUCTIONS
 
+const savePaymentInstructions =
+    document.getElementById("savePaymentInstructions");
+
+if (savePaymentInstructions) {
+
+    savePaymentInstructions.addEventListener("click", async () => {
+
+        const requestId = selectedRequestId.value;
+
+        const instructions =
+            document.getElementById("adminInstructions").value.trim();
+
+        if (!requestId) {
+            adminMessage.textContent = "Please select a payment request.";
+            return;
+        }
+
+        if (!instructions) {
+            adminMessage.textContent = "Please enter payment instructions.";
+            return;
+        }
+
+        savePaymentInstructions.disabled = true;
+        adminMessage.textContent = "Sending instructions...";
+
+        try {
+
+            const { error } = await supabase
+                .from("payment_requests")
+                .update({
+                    payment_instructions: instructions,
+                    status: "instructions_sent"
+                })
+                .eq("id", requestId);
+
+            if (error) throw error;
+
+            adminMessage.textContent =
+                "Payment instructions successfully sent to the member.";
+
+            adminMessage.style.color = "green";
+
+            adminPaymentForm.classList.add("hidden");
+
+            document.getElementById("adminInstructions").value = "";
+            selectedRequestId.value = "";
+
+            loadPaymentRequests.click();
+
+        } catch (error) {
+
+            adminMessage.textContent = error.message;
+            adminMessage.style.color = "red";
+
+        } finally {
+
+            savePaymentInstructions.disabled = false;
+
+        }
+
+    });
+
+    }
     }                 }
     // LOGOUT
     logoutBtn.addEventListener("click", async () => {
