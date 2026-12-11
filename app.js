@@ -553,5 +553,98 @@ if (userError || !userData.user) {
         });
 
     }
+// SIFC MEMBER PAYMENT SUBMISSION
+const paymentSubmissionForm = document.getElementById("paymentSubmissionForm");
 
+if (paymentSubmissionForm) {
+    paymentSubmissionForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const message = document.getElementById("paymentSubmissionMessage");
+        const reference = document.getElementById("transactionReference").value.trim();
+        const receipt = document.getElementById("paymentReceipt").files[0];
+
+        if (!reference || !receipt) {
+            message.textContent = "Please enter your transaction reference and upload your receipt.";
+            return;
+        }
+
+        if (receipt.size > 5 * 1024 * 1024) {
+            message.textContent = "Your receipt must be smaller than 5 MB.";
+            return;
+        }
+
+        message.textContent = "Submitting your payment...";
+
+        try {
+            const { data: userData, error: userError } =
+                await supabase.auth.getUser();
+
+            if (userError || !userData.user) {
+                throw new Error("Please log in again.");
+            }
+
+            const user = userData.user;
+
+            const { data: request, error: requestError } = await supabase
+                .from("payment_requests")
+                .select("amount, currency, status")
+                .eq("user_id", user.id)
+                .eq("status", "instructions_sent")
+                .order("created_at", { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (requestError) throw requestError;
+            if (!request) {
+                throw new Error("Please request and receive payment instructions first.");
+            }
+
+            const { data: application, error: applicationError } = await supabase
+                .from("applications")
+                .select("id")
+                .eq("user_id", user.id)
+                .order("created_at", { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (applicationError) throw applicationError;
+            if (!application) {
+                throw new Error("Your membership application could not be found.");
+            }
+
+            const safeName = receipt.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+            const receiptPath = `${user.id}/${Date.now()}_${safeName}`;
+
+            const { error: uploadError } = await supabase.storage
+                .from("payment-receipts")
+                .upload(receiptPath, receipt);
+
+            if (uploadError) throw uploadError;
+
+            const { error: paymentError } = await supabase
+                .from("payments")
+                .insert({
+                    application_id: application.id,
+                    user_id: user.id,
+                    amount: request.amount,
+                    currency: request.currency,
+                    method: "bank_transfer",
+                    transaction_reference: reference,
+                    receipt_path: receiptPath,
+                    status: "pending"
+                });
+
+            if (paymentError) throw paymentError;
+
+            message.textContent =
+                "Payment submitted successfully! It is awaiting administrator verification.";
+
+            paymentSubmissionForm.reset();
+
+        } catch (error) {
+            message.textContent = "Submission failed: " + error.message;
+        }
+    });
+            }
 });
