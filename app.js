@@ -198,53 +198,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 // CHECK ADMIN ACCESS
 
-if (adminArea) {
+const { data: userData, error: userError } =
+    await supabase.auth.getUser();
 
-    adminArea.classList.add("hidden");
+if (userError || !userData.user) {
+
+    alert("Login session not found.");
+
+} else {
+
+    const userId = userData.user.id;
 
     const { data: isAdmin, error: adminError } =
         await supabase.rpc("is_sifc_admin");
 
-    if (adminError) {
+    alert(
+        "Logged-in User ID: " + userId +
+        "\nAdmin Check: " + String(isAdmin) +
+        "\nError: " + (adminError ? adminError.message : "None")
+    );
 
-        console.error("Admin access check failed:", adminError);
-
-        if (loginMessage) {
-            loginMessage.textContent =
-                "Admin check error: " + adminError.message;
-        }
-
-    } else {
-
-        console.log("Admin check result:", isAdmin);
-
-        if (isAdmin === true) {
-
-            adminArea.classList.remove("hidden");
-
-            if (adminMessage) {
-                adminMessage.textContent =
-                    "Administrator access granted.";
-                adminMessage.style.color = "green";
-            }
-
-        } else {
-
-            if (loginMessage) {
-                loginMessage.textContent =
-                    "Admin check returned: " + String(isAdmin);
-            }
-
-        }
+    if (!adminError && isAdmin === true && adminArea) {
+        adminArea.classList.remove("hidden");
     }
-
-} else {
-
-    if (loginMessage) {
-        loginMessage.textContent =
-            "Admin dashboard section was not found.";
-    }
-
 }
 
                 // LOAD MEMBER PAYMENT INSTRUCTIONS
