@@ -194,7 +194,89 @@ if (applicationError) {
         }
 
     });
+// PAYMENT DETAILS REQUEST
 
+const requestPaymentBtn =
+    document.getElementById("requestPaymentBtn");
+
+const paymentRequestMessage =
+    document.getElementById("paymentRequestMessage");
+
+if (requestPaymentBtn) {
+
+    requestPaymentBtn.addEventListener("click", async () => {
+
+        paymentRequestMessage.textContent =
+            "Submitting your payment request...";
+
+        paymentRequestMessage.style.color = "blue";
+
+        requestPaymentBtn.disabled = true;
+
+        try {
+
+            const { data: userData, error: userError } =
+                await supabase.auth.getUser();
+
+            if (userError) throw userError;
+
+            const user = userData.user;
+
+            if (!user) {
+                throw new Error("Please log in first.");
+            }
+
+            const { data: application, error: appError } =
+                await supabase
+                    .from("applications")
+                    .select("full_name, email")
+                    .eq("user_id", user.id)
+                    .order("created_at", { ascending: false })
+                    .limit(1)
+                    .maybeSingle();
+
+            if (appError) throw appError;
+
+            if (!application) {
+                throw new Error(
+                    "Please submit your membership application first."
+                );
+            }
+
+            const { error } = await supabase
+                .from("payment_requests")
+                .insert({
+                    user_id: user.id,
+                    full_name: application.full_name,
+                    email: user.email,
+                    amount: 200,
+                    currency: "USD",
+                    status: "requested"
+                });
+
+            if (error) throw error;
+
+            paymentRequestMessage.textContent =
+                "Your payment details request was submitted successfully. Please wait for the administrator.";
+
+            paymentRequestMessage.style.color = "green";
+
+        } catch (error) {
+
+            paymentRequestMessage.textContent =
+                error.message;
+
+            paymentRequestMessage.style.color = "red";
+
+        } finally {
+
+            requestPaymentBtn.disabled = false;
+
+        }
+
+    });
+
+                          }
     // LOGOUT
     logoutBtn.addEventListener("click", async () => {
 
