@@ -195,7 +195,48 @@ if (adminArea) {
             adminMessage.style.color = "green";
         }
     }
-        }
+        }// LOAD MEMBER PAYMENT INSTRUCTIONS
+
+const paymentInstructions =
+    document.getElementById("paymentInstructions");
+
+if (paymentInstructions) {
+
+    paymentInstructions.textContent = "Checking payment instructions...";
+
+    const { data: paymentRequest, error: paymentError } =
+        await supabase
+            .from("payment_requests")
+            .select("payment_instructions, status, amount, currency")
+            .eq("user_id", data.user.id)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+    if (paymentError) {
+
+        paymentInstructions.textContent =
+            "Unable to load payment instructions.";
+
+    } else if (
+        paymentRequest &&
+        paymentRequest.payment_instructions
+    ) {
+
+        paymentInstructions.textContent =
+            "Payment Amount: " + paymentRequest.currency +
+            " " + paymentRequest.amount +
+            "\nStatus: " + paymentRequest.status +
+            "\n\nBank Transfer Instructions:\n" +
+            paymentRequest.payment_instructions;
+
+    } else {
+
+        paymentInstructions.textContent =
+            "Your payment instructions are not available yet. Please wait for the administrator.";
+
+    }
+                              }
             memberArea.classList.remove("hidden");
 
             memberArea.scrollIntoView({
