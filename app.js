@@ -298,7 +298,87 @@ if (requestPaymentBtn) {
 
     });
 
-                          }
+         // ADMIN: LOAD PAYMENT REQUESTS
+
+const loadPaymentRequests =
+    document.getElementById("loadPaymentRequests");
+
+const paymentRequestsList =
+    document.getElementById("paymentRequestsList");
+
+const adminPaymentForm =
+    document.getElementById("adminPaymentForm");
+
+const selectedRequestId =
+    document.getElementById("selectedRequestId");
+
+if (loadPaymentRequests) {
+
+    loadPaymentRequests.addEventListener("click", async () => {
+
+        adminMessage.textContent = "Loading payment requests...";
+
+        const { data: requests, error } = await supabase
+            .from("payment_requests")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            adminMessage.textContent = error.message;
+            adminMessage.style.color = "red";
+            return;
+        }
+
+        paymentRequestsList.replaceChildren();
+
+        if (!requests || requests.length === 0) {
+            adminMessage.textContent = "No payment requests found.";
+            return;
+        }
+
+        adminMessage.textContent =
+            requests.length + " payment request(s) found.";
+
+        requests.forEach((request) => {
+
+            const item = document.createElement("div");
+            const details = document.createElement("p");
+            const button = document.createElement("button");
+
+            details.textContent =
+                "Name: " + request.full_name +
+                " | Email: " + request.email +
+                " | Amount: $" + request.amount +
+                " | Status: " + request.status;
+
+            button.textContent = "Respond to Request";
+            button.className = "button";
+
+            button.addEventListener("click", () => {
+
+                selectedRequestId.value = request.id;
+
+                document.getElementById("adminInstructions").value =
+                    request.payment_instructions || "";
+
+                adminPaymentForm.classList.remove("hidden");
+
+                adminPaymentForm.scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            });
+
+            item.appendChild(details);
+            item.appendChild(button);
+
+            paymentRequestsList.appendChild(item);
+
+        });
+
+    });
+
+    }                 }
     // LOGOUT
     logoutBtn.addEventListener("click", async () => {
 
