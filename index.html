@@ -240,6 +240,41 @@
 <!-- MEMBER DASHBOARD -->
 
 <section id="memberArea" class="section hidden">
+    <hr>
+
+<h3>Submit Your Bank Payment</h3>
+
+<form id="paymentSubmissionForm">
+
+    <label for="transactionReference">
+        Bank Transaction Reference
+    </label>
+
+    <input
+        type="text"
+        id="transactionReference"
+        placeholder="Enter your transaction reference"
+        required
+    >
+
+    <label for="paymentReceipt">
+        Upload Payment Receipt
+    </label>
+
+    <input
+        type="file"
+        id="paymentReceipt"
+        accept="image/*,.pdf"
+        required
+    >
+
+    <button type="submit" class="button">
+        Submit Payment for Verification
+    </button>
+
+    <p id="paymentSubmissionMessage" class="form-message"></p>
+
+</form>
     <div class="container">
 
         <h2>Member Dashboard</h2>
