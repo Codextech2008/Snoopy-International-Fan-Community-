@@ -173,7 +173,29 @@ if (applicationError) {
     memberDetails.textContent =
         "You have not submitted a membership application yet.";
 }
+// CHECK ADMIN ACCESS
 
+const adminArea = document.getElementById("adminArea");
+const adminMessage = document.getElementById("adminMessage");
+
+if (adminArea) {
+    adminArea.classList.add("hidden");
+
+    const { data: isAdmin, error: adminError } =
+        await supabase.rpc("is_sifc_admin");
+
+    if (adminError) {
+        console.error("Admin check failed:", adminError);
+    } else if (isAdmin === true) {
+        adminArea.classList.remove("hidden");
+
+        if (adminMessage) {
+            adminMessage.textContent =
+                "Administrator access granted.";
+            adminMessage.style.color = "green";
+        }
+    }
+        }
             memberArea.classList.remove("hidden");
 
             memberArea.scrollIntoView({
@@ -193,7 +215,7 @@ if (applicationError) {
 
         }
 
-    });
+    });adminMessage.textContent
 // PAYMENT DETAILS REQUEST
 
 const requestPaymentBtn =
