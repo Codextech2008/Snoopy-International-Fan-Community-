@@ -198,34 +198,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 // CHECK ADMIN ACCESS
 
-                if (adminArea) {
+if (adminArea) {
 
-                    adminArea.classList.add("hidden");
+    adminArea.classList.add("hidden");
 
-                    const { data: isAdmin, error: adminError } =
-                        await supabase.rpc("is_sifc_admin");
+    const { data: isAdmin, error: adminError } =
+        await supabase.rpc("is_sifc_admin");
 
-                    if (adminError) {
+    if (adminError) {
 
-                        console.error(
-                            "Admin access check failed:",
-                            adminError
-                        );
+        console.error("Admin access check failed:", adminError);
 
-                    } else if (isAdmin === true) {
+        if (loginMessage) {
+            loginMessage.textContent =
+                "Admin check error: " + adminError.message;
+        }
 
-                        adminArea.classList.remove("hidden");
+    } else {
 
-                        if (adminMessage) {
-                            adminMessage.textContent =
-                                "Administrator access granted.";
+        console.log("Admin check result:", isAdmin);
 
-                            adminMessage.style.color = "green";
-                        }
+        if (isAdmin === true) {
 
-                    }
+            adminArea.classList.remove("hidden");
 
-                }
+            if (adminMessage) {
+                adminMessage.textContent =
+                    "Administrator access granted.";
+                adminMessage.style.color = "green";
+            }
+
+        } else {
+
+            if (loginMessage) {
+                loginMessage.textContent =
+                    "Admin check returned: " + String(isAdmin);
+            }
+
+        }
+    }
+
+} else {
+
+    if (loginMessage) {
+        loginMessage.textContent =
+            "Admin dashboard section was not found.";
+    }
+
+}
 
                 // LOAD MEMBER PAYMENT INSTRUCTIONS
 
