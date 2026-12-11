@@ -299,7 +299,42 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
+<!-- SIFC ADMIN DASHBOARD -->
 
+<section id="adminArea" class="section hidden">
+    <div class="container">
+
+        <h2>SIFC Administrator Dashboard</h2>
+
+        <p>Manage membership payment requests.</p>
+
+        <button id="loadPaymentRequests" class="button">
+            View Payment Requests
+        </button>
+
+        <p id="adminMessage"></p>
+
+        <div id="paymentRequestsList"></div>
+
+        <div id="adminPaymentForm" class="hidden">
+
+            <h3>Send Payment Instructions</h3>
+
+            <input type="hidden" id="selectedRequestId">
+
+            <textarea
+                id="adminInstructions"
+                placeholder="Enter bank name, account name, account number and payment instructions"
+                rows="6"></textarea>
+
+            <button id="savePaymentInstructions" class="button">
+                Send Instructions to Member
+            </button>
+
+        </div>
+
+    </div>
+    </section>
                 <tbody id="applicationsBody"></tbody>
 
             </table>
